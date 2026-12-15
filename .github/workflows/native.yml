@@ -3,6 +3,8 @@ on:
   push:
     branches: [main, app-store]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -36,6 +38,12 @@ jobs:
             android/app/build/outputs/bundle/release/app-release.aab
             FalbeJagt.aab
           if-no-files-found: warn
+      - name: Læg test-APK på siden Releases
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk FalbeJagt-test.apk
+          gh release view test >/dev/null 2>&1 || gh release create test --prerelease --title "FalbeJagt testversion (Android)" --notes "Testversion til Android. Hent FalbeJagt-test.apk på telefonen og installer den." --target ${{ github.sha }}
+          gh release upload test FalbeJagt-test.apk --clobber
   ios:
     runs-on: macos-latest
     steps:
