@@ -178,8 +178,8 @@ a{color:inherit}
       <line x1="57" y1="36" x2="372" y2="122" stroke="var(--blaze)" stroke-width="2.5" stroke-dasharray="7 5"/>
       <path d="M362 122 q6 -14 18 -10 q10 2 12 10 z" fill="currentColor" opacity=".8"/>
       <line x1="57" y1="138" x2="372" y2="138" stroke="currentColor" stroke-width="1.5"/>
-      <text x="200" y="149" font-size="12" text-anchor="middle" fill="currentColor">vandret afstand</text>
-      <text x="215" y="70" font-size="12" text-anchor="middle" fill="var(--blaze)">skudafstand</text>
+      <text x="200" y="149" font-size="12" text-anchor="middle" fill="currentColor">afstand fra tårnets fod</text>
+      <text x="215" y="70" font-size="12" text-anchor="middle" fill="var(--blaze)">målt afstand</text>
       <text x="80" y="88" font-size="12" fill="currentColor">højde</text>
     </svg>
     <div class="gr2">
@@ -187,11 +187,11 @@ a{color:inherit}
       <div><label class="f" for="hE">Målets højde (m)</label><input type="number" id="hE" inputmode="decimal" min="0" max="3" step="0.1" value="0.5"></div>
     </div>
     <p class="note">Højde = gulvet i stigen/tårnet plus ca. 1 m til øjne og løb, hvis du sidder. Målets højde er ca. 0,5 m for råvildt og ca. 1 m for kronvildt.</p>
-    <table><thead><tr><th>Vandret</th><th>Skudafstand</th><th>Vinkel</th><th>Forskel</th></tr></thead><tbody id="hT"></tbody></table>
+    <p class="note">Målt afstand er den, du får fra afstandsmåleren eller skønner fra din plads. Tabellen viser, hvor langt der er fra tårnets fod ud til målet.</p><table><thead><tr><th>Målt afstand</th><th>Fra tårnets fod</th><th>Vinkel</th><th>Forskel</th></tr></thead><tbody id="hT"></tbody></table>
   </div>
   <div class="card">
-    <h2>Fra afstandsmåler til vandret afstand</h2>
-    <label class="f" for="hR">Målt skudafstand (m)</label><input type="number" id="hR" inputmode="decimal" min="0" step="1" value="60">
+    <h2>Regn en bestemt afstand om</h2>
+    <label class="f" for="hR">Målt afstand fra din plads (m)</label><input type="number" id="hR" inputmode="decimal" min="0" step="1" value="60">
     <p id="hRes" class="num" style="font-size:26px;margin:10px 0 0"></p>
   </div>
 </section>

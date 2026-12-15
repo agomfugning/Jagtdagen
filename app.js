@@ -207,10 +207,11 @@ function renderSchweiss(){
 // ---------- Højde ----------
 function calcH(){
   const H=parseFloat(($('#hH').value||'0').replace(',','.'))||0,T=parseFloat(($('#hE').value||'0').replace(',','.'))||0;const dh=H-T;
-  let h='';for(let d=10;d<=100;d+=10){const s=Math.hypot(d,dh);const ang=Math.atan2(dh,d)/rad;h+=`<tr><td>${d} m</td><td class="big">${s.toFixed(1).replace('.',',')} m</td><td>${ang.toFixed(1).replace('.',',')}°</td><td>+${(s-d).toFixed(1).replace('.',',')} m</td></tr>`}
+  const f=x=>x.toFixed(1).replace('.',',');
+  let h='';for(let s=10;s<=100;s+=10){if(s<=Math.abs(dh)){h+=`<tr><td>${s} m</td><td colspan="3">Kortere end højden</td></tr>`;continue}const d=Math.sqrt(s*s-dh*dh);const ang=Math.atan2(dh,d)/rad;h+=`<tr><td>${s} m</td><td class="big">${f(d)} m</td><td>${f(ang)}°</td><td>−${f(s-d)} m</td></tr>`}
   $('#hT').innerHTML=h;
   const R=parseFloat(($('#hR').value||'0').replace(',','.'))||0;
-  $('#hRes').textContent=R>Math.abs(dh)?'Vandret afstand: '+Math.sqrt(R*R-dh*dh).toFixed(1).replace('.',',')+' m':'Afstanden er kortere end højdeforskellen';
+  $('#hRes').textContent=R>Math.abs(dh)?'Fra tårnets fod: '+f(Math.sqrt(R*R-dh*dh))+' m':'Afstanden er kortere end højdeforskellen';
   store.set('hoejde',{H:$('#hH').value,T:$('#hE').value});
 }
 {const hv=store.get('hoejde',null);if(hv){$('#hH').value=hv.H;$('#hE').value=hv.T}}
