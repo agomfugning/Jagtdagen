@@ -1,4 +1,4 @@
-# Fuglestemmer i Jagtdagen
+# Fuglestemmer i FalbeJagt
 
 Genkendelsen bruger BirdNET fra K. Lisa Yang Center for Conservation Bioacoustics (Cornell Lab of Ornithology) og TU Chemnitz.
 

@@ -1,4 +1,4 @@
-# Jagtdagen
+# FalbeJagt
 
 Web-app (PWA) til jægere: sol op/ned og skydetider for din position, dagens generelle og lokale jagttider (BEK nr. 470 af 17/05/2024), kort med afstandsmåling og kryds ved nedlagt vildt, nærmeste schweisshundefører og højdeberegner til stige/tårn.
 

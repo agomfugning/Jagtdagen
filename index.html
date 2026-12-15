@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Jagtdagen</title>
-<meta name="theme-color" content="#1f2a1c">
+<title>FalbeJagt</title>
+<meta name="theme-color" content="#6f5e3b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Jagtdagen">
+<meta name="apple-mobile-web-app-title" content="FalbeJagt">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -16,13 +16,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
-:root{--bg:#f3f1ea;--card:#fff;--ink:#1b2117;--mut:#5e6658;--line:#dcd8cc;--forest:#1f2a1c;--moss:#3c5233;--blaze:#ff6a13;--ok:#2f7d32;--warn:#b26a00;--no:#a3302a;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#121610;--card:#1b2118;--ink:#ecebe3;--mut:#a3a996;--line:#2f382b;--moss:#2a3a24;color-scheme:dark}}
+:root{--bg:#efe5cf;--card:#fbf7ee;--ink:#2a2416;--mut:#6f6450;--line:#dccfb0;--forest:#6f5e3b;--moss:#b19a64;--blaze:#ff6a13;--ok:#2f7d32;--warn:#b26a00;--no:#a3302a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#17130c;--card:#221c12;--ink:#efe7d4;--mut:#b3a68a;--line:#3b3222;--forest:#4a3e26;--moss:#8c7848;color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;letter-spacing:.01em}
-header{background:var(--forest);color:#f3f1ea;padding:calc(env(safe-area-inset-top) + 12px) 16px 14px;position:sticky;top:0;z-index:1000}
+header{background:var(--forest);color:#fbf6ea;padding:calc(env(safe-area-inset-top) + 12px) 16px 14px;position:sticky;top:0;z-index:1000}
 header .row{display:flex;align-items:center;gap:10px}
 header h1{margin:0;font-size:26px;line-height:1.05;flex:1}
 header h1 b{color:var(--blaze)}
@@ -61,7 +61,7 @@ section.view{display:none}section.view.on{display:block}
 .warnbox{border-left:4px solid var(--blaze);padding:8px 12px;background:color-mix(in srgb,var(--blaze) 10%,transparent);border-radius:8px;font-size:14px;margin-bottom:14px}
 details summary{cursor:pointer;font-weight:600;padding:6px 0}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--forest);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:1000}
-nav button{background:none;border:0;color:#cfd3c4;padding:6px 0;border-radius:12px;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;cursor:pointer}
+nav button{background:none;border:0;color:#efe5cf;padding:6px 0;border-radius:12px;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;cursor:pointer}
 nav button svg{width:24px;height:24px}
 nav button.on{color:#fff;background:rgba(255,255,255,.1)}
 nav button.on svg{color:var(--blaze)}
@@ -108,7 +108,7 @@ a{color:inherit}
 <body>
 <header>
   <div class="row">
-    <h1>Jagt<b>dagen</b></h1>
+    <h1>Falbe<b>Jagt</b></h1>
     <button class="ib" id="btnLoc" aria-label="Opdater position"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
     <button class="ib" id="btnArea" aria-label="Vælg område">Område</button>
   </div>
