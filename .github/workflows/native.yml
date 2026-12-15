@@ -46,7 +46,7 @@ jobs:
           cp android/app/build/outputs/bundle/release/app-release.aab FalbeJagt-usigneret.aab
           gh release upload test FalbeJagt-test.apk FalbeJagt-usigneret.aab --clobber
   ios:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
