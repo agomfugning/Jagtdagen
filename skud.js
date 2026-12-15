@@ -46,7 +46,8 @@ function fabState(){
   onPos();
 }
 async function viewOpen(o){
-  const imgs=[];for(const pid of o.photos){const u=await photoUrl(pid);if(u)imgs.push(`<img src="${u}" alt="Anskudssted" style="width:100%;border-radius:12px;display:block;margin-bottom:10px">`)}
+  const imgs=[];
+  if(o.hit){const mb=await ensureMap(o);if(mb){if(!urls[o.mapPid])urls[o.mapPid]=URL.createObjectURL(mb);imgs.push(`<img src="${urls[o.mapPid]}" alt="Kort over skuddet" style="width:100%;border-radius:12px;display:block;margin-bottom:10px">`)}}for(const pid of o.photos){const u=await photoUrl(pid);if(u)imgs.push(`<img src="${u}" alt="Anskudssted" style="width:100%;border-radius:12px;display:block;margin-bottom:10px">`)}
   info(`<h2 style="margin-top:0">Anskudsstedet</h2>${imgs.join('')}<p>${tfmt(o.hitT||o.t)}${o.dist!=null?` · skudafstand <b>${m(o.dist)}</b> mod ${compass(o.dir)}`:''}</p>`,
     [['Vis på kortet',()=>showOnMap(o.id)],['Schweisshundeførere',()=>{close();window.FJshow&&window.FJshow('schweiss')}],['+ Billede',()=>{pendingPhotoFor=o.id;$('#cam').value='';$('#cam').click()}],['Afslut eftersøgning',()=>{o.closed=true;save();close();fabState();$('#swShot').innerHTML='';window.FJshow&&window.FJshow('idag')}]]);
 }
@@ -79,6 +80,7 @@ $('#fab').onclick=async()=>{
     const p=await fix();
     if(p){a.hit={lat:p.lat,lon:p.lon,acc:p.acc};a.dist=dist(a.shot.lat,a.shot.lon,p.lat,p.lon);a.dir=bearing(a.shot.lat,a.shot.lon,p.lat,p.lon)}
     a.state='done';a.hitT=Date.now();save();fabState();render();
+    if(a.hit)ensureMap(a).then(()=>render());
     if(!p)info('Anskudsstedet kunne ikke gemmes, fordi GPS-positionen ikke kunne findes. Billedet gemmes stadig.');
   }
 };
@@ -92,7 +94,7 @@ $('#cam').onchange=async e=>{
     const u=await photoUrl(pid);
     if(s.photos.length===1){ // første billede: videre til schweisshundeførerne
       close();
-      $('#swShot').innerHTML=`<div class="card" style="border-color:#d0261d"><h2>Anskudsstedet er gemt</h2><div style="display:flex;gap:12px;align-items:center"><img src="${u}" alt="Anskudssted" style="width:96px;height:96px;object-fit:cover;border-radius:12px;flex:none"><div>${s.dist!=null?`Skudafstand <b>${m(s.dist)}</b> mod ${compass(s.dir)}.<br>`:''}Ring til en schweisshundefører herunder. Billedet og kortet ligger under Kort.</div></div><div class="tools" style="margin-top:10px"><button class="btn" id="swMore">+ Billede</button><button class="btn" id="swMap">Vis på kortet</button></div></div>`;
+      $('#swShot').innerHTML=`<div class="card" style="border-color:#d0261d"><h2>Anskudsstedet er gemt</h2><div style="display:flex;gap:12px;align-items:center"><img src="${u}" alt="Anskudssted" style="width:96px;height:96px;object-fit:cover;border-radius:12px;flex:none"><div>${s.dist!=null?`Skudafstand <b>${m(s.dist)}</b> mod ${compass(s.dir)}.<br>`:''}Ring til en schweisshundefører herunder. Billedet og kortet ligger under Gemte skud.</div></div><div class="tools" style="margin-top:10px"><button class="btn" id="swMore">+ Billede</button><button class="btn" id="swMap">Vis på kortet</button></div></div>`;
       $('#swMore').onclick=()=>{pendingPhotoFor=id;$('#cam').value='';$('#cam').click()};
       $('#swMap').onclick=()=>showOnMap(id);
       window.FJshow&&window.FJshow('schweiss');
@@ -107,6 +109,40 @@ function shrink(file){ // gør billedet mindre, så der er plads til mange
     img.onload=()=>{const k=Math.min(1,1800/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||file),'image/jpeg',0.82)};
     img.onerror=()=>{URL.revokeObjectURL(u);res(file)};img.src=u;
   });
+}
+
+
+// ---- kortbillede af skuddet (til kamerarullen) ----
+const mapBlobs={};
+function tileImg(z,x,y){return new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?fj=1`;setTimeout(()=>res(null),8000)})}
+async function makeMapImage(s){
+  const W=1080,H=1350,top=170;
+  const P=(lat,lon,z)=>{const n=256*2**z,sl=Math.sin(lat*rad);return[(lon+180)/360*n,(0.5-Math.log((1+sl)/(1-sl))/(4*Math.PI))*n]};
+  let z=19;for(;z>10;z--){const a=P(s.shot.lat,s.shot.lon,z),b=P(s.hit.lat,s.hit.lon,z);if(Math.hypot(a[0]-b[0],a[1]-b[1])<=700)break}
+  const a=P(s.shot.lat,s.shot.lon,z),b=P(s.hit.lat,s.hit.lon,z);const cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2;
+  const ox=cx-W/2,oy=cy-(H+top)/2;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#6b6a4a';g.fillRect(0,0,W,H);
+  const tiles=[];for(let tx=Math.floor(ox/256);tx<=Math.floor((ox+W)/256);tx++)for(let ty=Math.floor(oy/256);ty<=Math.floor((oy+H)/256);ty++)tiles.push(tileImg(z,tx,ty).then(i=>i&&g.drawImage(i,tx*256-ox,ty*256-oy)));
+  await Promise.all(tiles);
+  const A=[a[0]-ox,a[1]-oy],B=[b[0]-ox,b[1]-oy];
+  g.lineCap='round';g.strokeStyle='#fff';g.lineWidth=14;g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke();
+  g.strokeStyle='#d0261d';g.lineWidth=8;g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke();
+  const dot=(p,col,txt)=>{g.fillStyle='#fff';g.beginPath();g.arc(p[0],p[1],26,0,7);g.fill();g.fillStyle=col;g.beginPath();g.arc(p[0],p[1],20,0,7);g.fill();g.fillStyle='#fff';g.font='bold 24px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,p[0],p[1]+1)};
+  dot(A,'#d0261d','S');dot(B,'#d0261d','A');
+  const lab=m(s.dist).replace('\u00a0',' ');const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;
+  g.font='bold 44px sans-serif';const tw=g.measureText(lab).width+36;g.fillStyle='rgba(255,255,255,.95)';g.fillRect(mx-tw/2,my-34,tw,68);g.fillStyle='#d0261d';g.fillText(lab,mx,my+2);
+  g.fillStyle='#6f5e3b';g.fillRect(0,0,W,top);g.textAlign='left';g.fillStyle='#fbf6ea';g.font='bold 52px sans-serif';g.fillText('Skud · '+lab,40,62);
+  g.font='32px sans-serif';g.fillText(`${tfmt(s.t)} · mod ${compass(s.dir)} · S = skydested, A = anskudssted`,40,120);
+  g.font='22px sans-serif';g.fillStyle='rgba(255,255,255,.85)';g.textAlign='right';g.fillText(`FalbeJagt · Luftfoto © Esri · ${s.hit.lat.toFixed(5)}, ${s.hit.lon.toFixed(5)}`,W-20,H-20);
+  return new Promise(res=>{try{c.toBlob(bl=>res(bl),'image/jpeg',0.88)}catch(e){res(null)}});
+}
+async function ensureMap(s){
+  if(mapBlobs[s.id])return mapBlobs[s.id];
+  if(s.mapPid){const b=await getPhoto(s.mapPid);if(b)return mapBlobs[s.id]=b}
+  if(!s.hit)return null;
+  const b=await makeMapImage(s);if(!b)return null;
+  s.mapPid=s.id+'-kort';await putPhoto(s.mapPid,b);save();return mapBlobs[s.id]=b;
 }
 
 // ---- dialog ----
@@ -154,8 +190,10 @@ async function render(){
   el.innerHTML=shots.map(s=>`<div class="shot"><b>${s.state==='walk'?'Skud – venter på anskudssted':'Skud'}</b> · ${tfmt(s.t)}<br><span class="note">${s.dist!=null?`Skudafstand ${m(s.dist)} mod ${compass(s.dir)}`:(s.state==='walk'?'Gå til anskudsstedet og tryk ANSKUD':'Anskudssted uden GPS-position')}${s.hit&&s.hit.acc?` · GPS ±${Math.round(s.hit.acc)} m`:''}</span>
     <div class="imgs" data-imgs="${s.id}"></div>
     <div class="tools"><button class="btn" data-map="${s.id}">Vis på kort</button>${s.hit?`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="https://www.google.com/maps/dir/?api=1&destination=${s.hit.lat},${s.hit.lon}&travelmode=walking" target="_blank" rel="noopener">Rute</a>`:''}${s.state==='done'?`<button class="btn" data-more="${s.id}">+ Billede</button>`:''}<button class="btn" data-del="${s.id}">${delArm===s.id?'Bekræft':'Slet'}</button></div></div>`).join('');
+  shots.forEach(s=>{if(s.hit&&!mapBlobs[s.id])ensureMap(s)});
   for(const s of shots){
     const box=el.querySelector(`[data-imgs="${s.id}"]`);if(!box)continue;
+    if(s.hit){const mb=await ensureMap(s);if(mb){if(!urls[s.mapPid])urls[s.mapPid]=URL.createObjectURL(mb);const i=document.createElement('img');i.src=urls[s.mapPid];i.alt='Kort over skuddet';i.dataset.pid=s.mapPid;i.className='mapimg';box.appendChild(i)}}
     for(const pid of s.photos){const u=await photoUrl(pid);if(u){const i=document.createElement('img');i.src=u;i.alt='Anskudssted';i.dataset.pid=pid;box.appendChild(i)}}
   }
 }
@@ -164,7 +202,7 @@ $('#shots').addEventListener('click',async e=>{
   if(t.dataset.map)showOnMap(t.dataset.map);
   if(t.dataset.more){pendingPhotoFor=t.dataset.more;$('#cam').value='';$('#cam').click()}
   if(t.dataset.pid){$('#photoBody').innerHTML=`<img src="${await photoUrl(t.dataset.pid)}" alt="Anskudssted">`;$('#photoDlg').showModal()}
-  if(t.dataset.del){const id=t.dataset.del;if(delArm===id){const s=shots.find(x=>x.id===id);for(const p of (s?.photos||[]))await delPhoto(p);shots=shots.filter(x=>x.id!==id);save();delArm=null;fabState();render()}else{delArm=id;render();setTimeout(()=>{if(delArm===id){delArm=null;render()}},4000)}}
+  if(t.dataset.del){const id=t.dataset.del;if(delArm===id){const s=shots.find(x=>x.id===id);for(const p of (s?.photos||[]))await delPhoto(p);if(s?.mapPid)await delPhoto(s.mapPid);shots=shots.filter(x=>x.id!==id);save();delArm=null;fabState();render()}else{delArm=id;render();setTimeout(()=>{if(delArm===id){delArm=null;render()}},4000)}}
 });
 $('#photoX').onclick=()=>$('#photoDlg').close();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}

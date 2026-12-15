@@ -316,7 +316,7 @@ $('#btnLoc').onclick=()=>locate();
 
 // ---------- Start ----------
 render();locate();
-const h0=location.hash.slice(1);if(['idag','kort','schweiss','hoejde','fugle'].includes(h0))show(h0);
+const h0=location.hash.slice(1);if(['idag','kort','schweiss','hoejde','skud','fugle'].includes(h0))show(h0);
 setInterval(render,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();if(!pos||Date.now()-pos.t>10*6e4)locate()}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
