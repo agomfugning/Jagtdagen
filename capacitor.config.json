@@ -1,0 +1,8 @@
+{
+  "appId": "dk.agomfugning.falbejagt",
+  "appName": "FalbeJagt",
+  "webDir": "www",
+  "backgroundColor": "#6f5e3b",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never" }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "falbejagt",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FalbeJagt – jagtapp",
+  "scripts": {
+    "web": "node tools/copy-web.cjs",
+    "sync": "npm run web && npx cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}
