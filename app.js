@@ -225,8 +225,7 @@ function initMap(){
   if(map||!window.L)return;
   const c=cur();const center=pos?[pos.lat,pos.lon]:(c?.lat?[c.lat,c.lon]:[56.0,10.5]);
   map=L.map('map',{zoomControl:true}).setView(center,pos?15:7);
-  osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-  sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Luftfoto © Esri'});
+  sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Luftfoto © Esri'}).addTo(map);
   killLayer=L.layerGroup().addTo(map);
   map.on('click',onMapClick);
   drawKills();updMe();
@@ -291,7 +290,6 @@ $('#kills').addEventListener('click',e=>{
 $('#mMe').onclick=()=>{if(pos&&map)map.setView([pos.lat,pos.lon],16);else locate()};
 $('#mMeasure').onclick=()=>setMode('measure');
 $('#mKill').onclick=()=>setMode('kill');
-$('#mLayer').onclick=()=>{useSat=!useSat;if(useSat){map.removeLayer(osm);sat.addTo(map)}else{map.removeLayer(sat);osm.addTo(map)}$('#mLayer').textContent=useSat?'Kort':'Luftfoto'};
 
 // ---------- Navigation ----------
 function show(v){
