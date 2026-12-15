@@ -230,6 +230,7 @@ function initMap(){
   killLayer=L.layerGroup().addTo(map);
   map.on('click',onMapClick);
   drawKills();updMe();
+  window.FJmap=map;window.dispatchEvent(new CustomEvent('fj-map',{detail:map}));
 }
 function updMe(){
   if(!map||!pos)return;
@@ -302,6 +303,7 @@ function show(v){
   window.scrollTo(0,0);
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+window.FJshow=show;window.FJinitMap=()=>{initMap();return map};
 
 // ---------- Område-dialog ----------
 $('#selK').innerHTML=ALLE_K.map(k=>`<option>${esc(k)}</option>`).join('');

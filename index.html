@@ -30,7 +30,7 @@ header h1 b{color:var(--blaze)}
 #where .tag{background:rgba(255,255,255,.12);border-radius:20px;padding:1px 10px}
 button,select,input{font:inherit}
 .ib{background:rgba(255,255,255,.12);color:inherit;border:0;border-radius:12px;min-width:44px;height:44px;padding:0 12px;cursor:pointer}
-main{padding:14px 14px calc(96px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+main{padding:14px 14px calc(190px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
 section.view{display:none}section.view.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
 .card h2{margin:0 0 8px;font-size:22px;line-height:1.1}
@@ -103,6 +103,19 @@ a{color:inherit}
 .fg .nm small{display:block;font-weight:400;color:var(--mut);font-style:italic}
 .fg .pc{width:86px;text-align:right;font-size:14px}
 .fg .pc .bar{height:8px;margin-top:4px}
+#fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:1100;width:84px;height:84px;border-radius:50%;border:4px solid #fff;background:#d0261d;color:#fff;font:700 22px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center}
+#fab.walk{font-size:15px;letter-spacing:0;background:#b31d15;animation:pulse 1.6s infinite}
+#fab:focus-visible{outline:3px solid var(--blaze);outline-offset:3px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(208,38,29,.6)}70%{box-shadow:0 0 0 18px rgba(208,38,29,0)}100%{box-shadow:0 0 0 0 rgba(208,38,29,0)}}
+#walkBar{position:fixed;left:12px;right:112px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:1050;background:#2a2416;color:#fbf6ea;border-radius:14px;padding:10px 14px;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#walkBar b{font-family:"Barlow Condensed",sans-serif;font-size:22px}
+#walkBar button{background:none;border:0;color:#efe5cf;text-decoration:underline;font:inherit;padding:6px 0 0;cursor:pointer}
+.shot{padding:12px 0;border-top:1px solid var(--line)}.shot:first-of-type{border-top:0}
+.shot .imgs{display:flex;gap:8px;overflow-x:auto;margin:8px 0}
+.shot .imgs img{height:84px;border-radius:10px;flex:none;cursor:pointer}
+.shot .tools{margin:6px 0 0}
+#photoDlg img{width:100%;border-radius:12px;display:block;margin-bottom:10px}
+.shoot-ic{width:22px;height:22px;border-radius:50%;background:#d0261d;border:3px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.5);color:#fff;font:700 11px/16px sans-serif;text-align:center}
 </style>
 </head>
 <body>
@@ -153,6 +166,11 @@ a{color:inherit}
   </div>
   <div id="measure" hidden></div>
   <div id="map"></div>
+  <div class="card" style="margin-top:14px">
+    <h2>Skud og anskudssteder</h2>
+    <p class="note">Tryk på den røde SKUD-knap, når du har skudt. Gå derefter til anskudsstedet og tryk igen. Så gemmes stedet, og kameraet åbner.</p>
+    <div id="shots"></div>
+  </div>
   <div class="card" style="margin-top:14px">
     <h2>Nedlagt vildt</h2>
     <p class="note" id="killHelp">Tryk "Sæt kryds" og derefter på kortet, hvor dyret ligger. Krydset gemmes på telefonen, så du kan finde stedet igen.</p>
@@ -257,10 +275,17 @@ a{color:inherit}
   </div>
 </dialog>
 
+<button id="fab" aria-label="Skud">SKUD</button>
+<div id="walkBar" hidden></div>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<dialog id="shotDlg"><div id="shotBody"></div></dialog>
+<dialog id="photoDlg"><div id="photoBody"></div><div class="tools"><button class="btn" id="photoX">Luk</button></div></dialog>
+
 <script src="vendor/leaflet.js"></script>
 <script src="jagttider.js"></script>
 <script src="schweiss.js"></script>
 <script src="app.js"></script>
 <script src="fugle.js"></script>
+<script src="skud.js"></script>
 </body>
 </html>
