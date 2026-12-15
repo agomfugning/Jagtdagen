@@ -1,0 +1,56 @@
+{
+ "v3": {
+  "name": "BirdNET+ V3.0 Global 10K FP16 BNL",
+  "version": "3.0.1",
+  "sampleRate": 32000,
+  "species": 10064,
+  "classes": [
+   "Aves",
+   "Amphibia",
+   "Insecta",
+   "Mammalia",
+   "Sound"
+  ],
+  "model": {
+   "path": "v3/BirdNET+_V3.0_Global_10K_FP16_BNL.onnx",
+   "size": 68058418,
+   "sha256": "fa5611f56f8f84c0f36d6a40aed1e21e3abcf67340779dca084f4cccab8d1231"
+  },
+  "labels": {
+   "path": "v3/labels.json",
+   "size": 483348,
+   "sha256": "b284451b0d914335e1e0013c01f58a8dbbd2be63e7b7fb07c548c907cde0d317"
+  },
+  "names": {
+   "da": {
+    "path": "v3/names/da.json",
+    "size": 186221,
+    "sha256": "87ee805dccb43f351ea6e1abf60a7d3de6d5ae8ef7c58d9f04669b6f2854cb34",
+    "coverage": 0.922
+   }
+  },
+  "input": "input",
+  "output": "predictions"
+ },
+ "geo": {
+  "name": "BirdNET+ Geomodel V4.0 Global 17K INT8",
+  "version": "4.0",
+  "species": 10048,
+  "outputs": 17612,
+  "model": {
+   "path": "geo/BirdNET+_Geomodel_V4.0_Global_17K_INT8.onnx",
+   "size": 9891358,
+   "sha256": "2fb2e30c276dbc67015d1b89e2daf8726525a3bc834ee9d641650846e15b6641"
+  },
+  "index": {
+   "path": "geo/index.json",
+   "size": 71871,
+   "sha256": "dd9e1f5a9029bb1265acc7412165b142e279466f2a3c865495115ac7b8a15a86"
+  },
+  "input": "input",
+  "output": "probabilities",
+  "sessionConfig": {
+   "session.disable_quant_qdq": "1"
+  }
+ }
+}
