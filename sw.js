@@ -1,4 +1,4 @@
-const V='falbejagt-v6';
+const V='falbejagt-v7';
 const SHELL=['./','index.html','app.js','jagttider.js','schweiss.js','fugle.js','skud.js','manifest.webmanifest','icon-192.png','icon-180.png','vendor/leaflet.css','vendor/leaflet.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=='tiles').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

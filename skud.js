@@ -82,7 +82,15 @@ $('#cam').onchange=async e=>{
     const blob=await shrink(f);const pid=id+'-'+Date.now();
     await putPhoto(pid,blob);s.photos.push(pid);save();render();
     const u=await photoUrl(pid);
-    info(`<h2 style="margin-top:0">Anskudsstedet er gemt</h2><img src="${u}" alt="Anskudssted" style="width:100%;border-radius:12px">${s.dist!=null?`<p>Skudafstand: <b>${m(s.dist)}</b> mod ${compass(s.dir)}.</p>`:''}<p>Billedet ligger på telefonen under Kort → Skud, så du kan vise det til schweisshundeføreren.</p>`,[['Tag et billede mere',()=>{pendingPhotoFor=id;$('#cam').value='';$('#cam').click()}],['Vis på kortet',()=>showOnMap(id)],['Find schweisshundefører',()=>{close();window.FJshow&&window.FJshow('schweiss')}]]);
+    if(s.photos.length===1){ // første billede: videre til schweisshundeførerne
+      close();
+      $('#swShot').innerHTML=`<div class="card" style="border-color:#d0261d"><h2>Anskudsstedet er gemt</h2><div style="display:flex;gap:12px;align-items:center"><img src="${u}" alt="Anskudssted" style="width:96px;height:96px;object-fit:cover;border-radius:12px;flex:none"><div>${s.dist!=null?`Skudafstand <b>${m(s.dist)}</b> mod ${compass(s.dir)}.<br>`:''}Ring til en schweisshundefører herunder. Billedet og kortet ligger under Kort.</div></div><div class="tools" style="margin-top:10px"><button class="btn" id="swMore">+ Billede</button><button class="btn" id="swMap">Vis på kortet</button></div></div>`;
+      $('#swMore').onclick=()=>{pendingPhotoFor=id;$('#cam').value='';$('#cam').click()};
+      $('#swMap').onclick=()=>showOnMap(id);
+      window.FJshow&&window.FJshow('schweiss');
+    }else{
+      info(`<h2 style="margin-top:0">Billedet er gemt</h2><img src="${u}" alt="Anskudssted" style="width:100%;border-radius:12px">`,[['Tag et billede mere',()=>{pendingPhotoFor=id;$('#cam').value='';$('#cam').click()}],['Vis på kortet',()=>showOnMap(id)]]);
+    }
   }catch(err){info('Billedet kunne ikke gemmes: '+esc(err.message||err))}
 };
 function shrink(file){ // gør billedet mindre, så der er plads til mange
