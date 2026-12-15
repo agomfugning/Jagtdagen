@@ -48,7 +48,7 @@ function fabState(){
 async function viewOpen(o){
   const imgs=[];for(const pid of o.photos){const u=await photoUrl(pid);if(u)imgs.push(`<img src="${u}" alt="Anskudssted" style="width:100%;border-radius:12px;display:block;margin-bottom:10px">`)}
   info(`<h2 style="margin-top:0">Anskudsstedet</h2>${imgs.join('')}<p>${tfmt(o.hitT||o.t)}${o.dist!=null?` · skudafstand <b>${m(o.dist)}</b> mod ${compass(o.dir)}`:''}</p>`,
-    [['Vis på kortet',()=>showOnMap(o.id)],['Schweisshundeførere',()=>{close();window.FJshow&&window.FJshow('schweiss')}],['+ Billede',()=>{pendingPhotoFor=o.id;$('#cam').value='';$('#cam').click()}],['Afslut eftersøgning',e=>{const b=e.currentTarget;if(b.dataset.arm){o.closed=true;save();close();fabState();$('#swShot').innerHTML='';window.FJshow&&window.FJshow('idag')}else{b.dataset.arm='1';b.textContent='Tryk igen for at afslutte';b.style.background='#d0261d';b.style.color='#fff'}}]]);
+    [['Vis på kortet',()=>showOnMap(o.id)],['Schweisshundeførere',()=>{close();window.FJshow&&window.FJshow('schweiss')}],['+ Billede',()=>{pendingPhotoFor=o.id;$('#cam').value='';$('#cam').click()}],['Afslut eftersøgning',()=>{o.closed=true;save();close();fabState();$('#swShot').innerHTML='';window.FJshow&&window.FJshow('idag')}]]);
 }
 function onPos(){
   const a=active(),bar=$('#walkBar');
