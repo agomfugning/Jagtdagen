@@ -35,13 +35,20 @@ function fix(){ // en frisk position, eller den seneste hvis GPS er langsom
 
 // ---- flow ----
 const active=()=>shots.find(s=>s.state==='walk');
+const open=()=>shots.find(s=>s.state==='done'&&!s.closed&&s.photos.length);
 let pendingPhotoFor=null;
 function fabState(){
-  const a=active();const f=$('#fab');
-  f.classList.toggle('walk',!!a);f.textContent=a?'ANSKUD':'SKUD';
-  f.setAttribute('aria-label',a?'Jeg står på anskudsstedet':'Skud');
+  const a=active(),o=!a&&open();const f=$('#fab');
+  f.classList.toggle('walk',!!a);f.classList.toggle('blue',!!o);
+  f.innerHTML=a?'ANSKUD':(o?'Vis billede af anskuds&shy;stedet':'SKUD');
+  f.setAttribute('aria-label',a?'Jeg står på anskudsstedet':(o?'Vis billede af anskudsstedet':'Skud'));
   if(a)startWatch();else if(!document.querySelector('#v-kort.on'))stopWatch();
   onPos();
+}
+async function viewOpen(o){
+  const imgs=[];for(const pid of o.photos){const u=await photoUrl(pid);if(u)imgs.push(`<img src="${u}" alt="Anskudssted" style="width:100%;border-radius:12px;display:block;margin-bottom:10px">`)}
+  info(`<h2 style="margin-top:0">Anskudsstedet</h2>${imgs.join('')}<p>${tfmt(o.hitT||o.t)}${o.dist!=null?` · skudafstand <b>${m(o.dist)}</b> mod ${compass(o.dir)}`:''}</p>`,
+    [['Vis på kortet',()=>showOnMap(o.id)],['Schweisshundeførere',()=>{close();window.FJshow&&window.FJshow('schweiss')}],['+ Billede',()=>{pendingPhotoFor=o.id;$('#cam').value='';$('#cam').click()}],['Afslut eftersøgning',e=>{const b=e.currentTarget;if(b.dataset.arm){o.closed=true;save();close();fabState();$('#swShot').innerHTML=''}else{b.dataset.arm='1';b.textContent='Tryk igen for at afslutte';b.style.background='#d0261d';b.style.color='#fff'}}]]);
 }
 function onPos(){
   const a=active(),bar=$('#walkBar');
@@ -52,7 +59,8 @@ function onPos(){
   $('#walkX').onclick=()=>{shots=shots.filter(s=>s!==a);save();fabState();render()};
 }
 $('#fab').onclick=async()=>{
-  const a=active();
+  const a=active(),o=!a&&open();
+  if(o){viewOpen(o);return}
   if(!a){
     const id='s'+Date.now();
     const rec={id,t:Date.now(),state:'walk',shot:null,hit:null,photos:[],note:''};
@@ -80,7 +88,7 @@ $('#cam').onchange=async e=>{
   const s=shots.find(x=>x.id===id);if(!s)return;
   try{
     const blob=await shrink(f);const pid=id+'-'+Date.now();
-    await putPhoto(pid,blob);s.photos.push(pid);save();render();
+    await putPhoto(pid,blob);s.photos.push(pid);save();render();fabState();
     const u=await photoUrl(pid);
     if(s.photos.length===1){ // første billede: videre til schweisshundeførerne
       close();
@@ -106,7 +114,7 @@ function close(){try{$('#shotDlg').close()}catch(e){}}
 function info(html,actions){
   $('#shotBody').innerHTML=html+'<div class="tools" id="shotAct" style="margin-top:12px"></div>';
   const box=$('#shotAct');
-  (actions||[]).forEach(([t,fn],i)=>{const b=document.createElement('button');b.className='btn'+(i?'':' pri');b.textContent=t;b.onclick=fn;box.appendChild(b)});
+  (actions||[]).forEach(([t,fn],i)=>{const b=document.createElement('button');b.className='btn'+(i?'':' pri');b.textContent=t;b.onclick=fn;if(t==='Afslut eftersøgning')b.style.marginTop='0';box.appendChild(b)});
   const x=document.createElement('button');x.className='btn';x.textContent='Luk';x.onclick=close;box.appendChild(x);
   if(!$('#shotDlg').open)$('#shotDlg').showModal();
 }
