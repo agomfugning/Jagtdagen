@@ -133,6 +133,19 @@ function cur(){const m=manual();if(m){const c=ALLE_K.includes(m.kommune)?m:null;
 function setWhere(t){$('#where').innerHTML='<span>'+esc(t)+'</span>'}
 
 // ---------- Visning: I dag ----------
+// Vind: pilen peger i den retning vinden blæser hen (Open-Meteo, DMI-model for Danmark)
+let windAt=null;
+async function updWind(lat,lon){
+  const now=Date.now();
+  if(windAt&&now-windAt.t<15*60e3&&dist(windAt.lat,windAt.lon,lat,lon)<3000)return;
+  windAt={t:now,lat,lon};
+  try{
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=ms&timezone=auto`);
+    if(!r.ok)throw 0;const j=await r.json(),w=j.current;if(w?.wind_speed_10m==null)throw 0;
+    showWind(w.wind_speed_10m,w.wind_direction_10m);store.set('wind',{v:w.wind_speed_10m,d:w.wind_direction_10m,t:now});
+  }catch(e){windAt=null;const o=store.get('wind',null);if(o&&now-o.t<3*3600e3)showWind(o.v,o.d)}
+}
+function showWind(v,d){const el=$('#wind');el.hidden=false;el.querySelector('svg').style.transform=`rotate(${(d+180)%360}deg)`;el.querySelector('b').textContent=Math.round(v)+' m/s';el.title=`Vind fra ${compass(d)}, ${v.toFixed(1)} m/s`}
 function render(){
   const c=cur();const now=new Date();
   $('#dato').textContent=now.toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,x=>x.toUpperCase());
@@ -142,6 +155,7 @@ function render(){
   }
   const lat=c?.lat??pos?.lat??56.0,lon=c?.lon??pos?.lon??10.0;
   const s=sunTimes(now,lat,lon);
+  updWind(pos?.lat??lat,pos?.lon??lon);
   $('#sunrise').textContent=hm(s.rise);$('#sunset').textContent=hm(s.set);
   $('#dawn').textContent=s.dawn?'Lyst fra '+hm(s.dawn):'';
   $('#dusk').textContent=s.dusk?'Mørkt kl. '+hm(s.dusk):'';
