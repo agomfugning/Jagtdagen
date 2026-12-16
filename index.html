@@ -76,6 +76,11 @@ nav button.on svg{color:var(--blaze)}
 .mk .nm{flex:1}
 .mk .nm small{display:block;color:var(--mut)}
 .x-ic{color:var(--blaze);filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.v-ic{position:relative;width:44px;height:44px}
+.v-ic .v-e,.v-ic .v-x{position:absolute;inset:4px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#fbf7ee;border:3px solid var(--blaze);font-size:20px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+.v-ic .v-x{color:var(--blaze);font-weight:900}
+.v-ic .v-n{position:absolute;top:42px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 11px/1.2 system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:1px 5px;border-radius:6px}
+.v-l{font-size:24px;width:32px;text-align:center}
 .me-ic{width:18px;height:18px;border-radius:50%;background:#2a7fff;border:3px solid #fff;box-shadow:0 0 0 2px rgba(42,127,255,.4)}
 .pt-ic{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--forest)}
 .hd{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
@@ -269,15 +274,19 @@ a{color:inherit}
 </dialog>
 
 <dialog id="killDlg">
-  <h2 style="margin-top:0">Nedlagt vildt</h2>
-  <label class="f" for="kArt">Art</label>
-  <input id="kArt" list="artList" placeholder="F.eks. Råbuk" style="width:100%;font-size:18px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:48px">
-  <datalist id="artList"></datalist>
+  <h2 style="margin-top:0" id="kTitle">Nedlagt vildt</h2>
+  <label class="f" for="kArt">Dyr</label>
+  <select id="kArt" style="width:100%;font-size:18px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:48px"></select>
+  <div id="kOtherW" hidden style="margin-top:8px"><input id="kOther" placeholder="Skriv dyrets navn" style="width:100%;font-size:18px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:48px"></div>
+  <label class="f" for="kTime" style="margin-top:10px">Dato og tidspunkt</label>
+  <input id="kTime" type="datetime-local" style="width:100%;font-size:18px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:48px">
   <label class="f" for="kNote" style="margin-top:10px">Note</label>
-  <input id="kNote" placeholder="F.eks. anskudt, løb mod skoven" style="width:100%;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:48px">
+  <input id="kNote" placeholder="F.eks. anskudt, løb mod skoven" style="width:100%;font-size:18px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:48px;font-size:16px">
+  <div id="kErr" style="color:#c0261d;margin-top:8px;font-weight:600"></div>
   <div class="tools" style="margin-top:14px">
-    <button class="btn pri" id="kOk">Gem kryds</button>
+    <button class="btn pri" id="kOk">Gem</button>
     <button class="btn" id="kX">Annuller</button>
+    <button class="btn" id="kDel" hidden style="color:#c0261d">Slet kryds</button>
   </div>
 </dialog>
 

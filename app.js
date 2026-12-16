@@ -269,23 +269,61 @@ function onMapClick(ev){
   if(mode==='measure'){mPts.push(ev.latlng);drawMeasure()}
   else if(mode==='kill')openKill(ev.latlng);
 }
-function openKill(ll){
-  pendingKill=ll;$('#kArt').value='';$('#kNote').value='';
-  $('#artList').innerHTML=ARTER.map(a=>`<option value="${esc(a.n)}">`).join('');
+// Vildtarter til krydser på kortet: [gruppe, navn, symbol]
+const VILDT=[
+ ['Hjortevildt','Kronhjort','🦌'],['Hjortevildt','Kronspidshjort','🦌'],['Hjortevildt','Kronhind','🦌'],['Hjortevildt','Kronkalv','🦌'],
+ ['Hjortevildt','Dåhjort','🦌'],['Hjortevildt','Då','🦌'],['Hjortevildt','Dåkalv','🦌'],
+ ['Hjortevildt','Sikahjort','🦌'],['Hjortevildt','Sikahind','🦌'],['Hjortevildt','Sikakalv','🦌'],
+ ['Hjortevildt','Råbuk','🦌'],['Hjortevildt','Rå','🦌'],['Hjortevildt','Rålam','🦌'],
+ ['Andet klovvildt','Vildsvin, orne','🐗'],['Andet klovvildt','Vildsvin, so','🐗'],['Andet klovvildt','Vildsvin, frisling','🐗'],
+ ['Andet klovvildt','Muflonvædder','🐏'],['Andet klovvildt','Muflonfår','🐏'],['Andet klovvildt','Muflonlam','🐏'],
+ ['Haarvildt','Ræv','🦊'],['Haarvildt','Hare','🐇'],['Haarvildt','Vildkanin','🐇'],['Haarvildt','Mårhund','🦝'],['Haarvildt','Vaskebjørn','🦝'],['Haarvildt','Mink','🦦'],['Haarvildt','Bisamrotte','🐀'],['Haarvildt','Sumpbæver','🐀'],
+ ['Hønsefugle','Fasanhane','🐓'],['Hønsefugle','Fasanhøne','🐔'],['Hønsefugle','Agerhøne','🐦'],
+ ['Ænder','Gråand','🦆'],['Ænder','Krikand','🦆'],['Ænder','Pibeand','🦆'],['Ænder','Spidsand','🦆'],['Ænder','Skeand','🦆'],['Ænder','Knarand','🦆'],['Ænder','Atlingand','🦆'],['Ænder','Troldand','🦆'],['Ænder','Bjergand','🦆'],['Ænder','Hvinand','🦆'],['Ænder','Sortand','🦆'],['Ænder','Ederfugl','🦆'],
+ ['Gæs','Grågås','🪿'],['Gæs','Kortnæbbet gås','🪿'],['Gæs','Canadagås','🪿'],['Gæs','Blisgås','🪿'],['Gæs','Sædgås','🪿'],['Gæs','Nilgås','🪿'],
+ ['Andre fugle','Ringdue','🕊️'],['Andre fugle','Skovsneppe','🐦'],['Andre fugle','Dobbeltbekkasin','🐦'],['Andre fugle','Blishøne','🐦'],['Andre fugle','Krage','🐦‍⬛'],['Andre fugle','Husskade','🐦‍⬛'],['Andre fugle','Sølvmåge','🐦']
+].map(([g,n,e])=>({g:g.replace('Haar','Hår'),n,e}));
+function vildtSym(art){const a=(art||'').toLowerCase();const v=VILDT.find(x=>x.n.toLowerCase()===a);if(v)return v.e;
+  const kw=[['vildsvin','🐗'],['muflon','🐏'],['ræv','🦊'],['hare','🐇'],['kanin','🐇'],['and','🦆'],['gås','🪿'],['fasan','🐓'],['due','🕊️'],['krage','🐦‍⬛'],['skade','🐦‍⬛'],['hjort','🦌'],['hind','🦌'],['kalv','🦌'],['rå','🦌'],['då','🦌'],['buk','🦌']];
+  const k=kw.find(([w])=>a.includes(w));return k?k[1]:''}
+const vIcon=k=>{const e=vildtSym(k.art);return L.divIcon({className:'',html:`<div class="v-ic">${e?`<span class="v-e">${e}</span>`:'<span class="v-x">✕</span>'}<span class="v-n">${esc(k.art)}</span></div>`,iconSize:[44,44],iconAnchor:[22,22],popupAnchor:[0,-20]})};
+const pad=n=>String(n).padStart(2,'0');
+const toLocalInput=t=>{const d=new Date(t);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const fmtT=t=>new Date(t).toLocaleString('da-DK',{day:'numeric',month:'short',year:new Date(t).getFullYear()===new Date().getFullYear()?undefined:'numeric',hour:'2-digit',minute:'2-digit'});
+let editKill=null,kDelArm=false;
+function fillArt(){if($('#kArt').options.length)return;const gs=[...new Set(VILDT.map(v=>v.g))];
+  $('#kArt').innerHTML='<option value="">Vælg dyr …</option>'+gs.map(g=>`<optgroup label="${g}">${VILDT.filter(v=>v.g===g).map(v=>`<option value="${esc(v.n)}">${v.e} ${esc(v.n)}</option>`).join('')}</optgroup>`).join('')+'<option value="__andet">✏️ Andet …</option>'}
+function artChanged(){$('#kOtherW').hidden=$('#kArt').value!=='__andet'}
+function openKill(ll,k){
+  fillArt();editKill=k||null;pendingKill=k?null:ll;kDelArm=false;
+  const known=k&&VILDT.some(v=>v.n===k.art);
+  $('#kArt').value=k?(known?k.art:'__andet'):'';$('#kOther').value=k&&!known?k.art:'';artChanged();
+  $('#kTime').value=toLocalInput(k?k.t:Date.now());$('#kNote').value=k?k.note||'':'';
+  $('#kTitle').textContent=k?'Ret kryds':'Nedlagt vildt';$('#kDel').hidden=!k;$('#kDel').textContent='Slet kryds';$('#kErr').textContent='';
   $('#killDlg').showModal();
 }
-$('#kOk').onclick=()=>{if(!pendingKill)return;kills.unshift({id:Date.now(),lat:pendingKill.lat,lon:pendingKill.lng,art:$('#kArt').value.trim()||'Vildt',note:$('#kNote').value.trim(),t:Date.now()});store.set('kills',kills);pendingKill=null;$('#killDlg').close();setMode('kill');drawKills()};
-$('#kX').onclick=()=>{pendingKill=null;$('#killDlg').close()};
-function drawKills(){if(!killLayer)return;killLayer.clearLayers();kills.forEach(k=>L.marker([k.lat,k.lon],{icon:xIcon()}).bindPopup(`<b>${esc(k.art)}</b><br>${new Date(k.t).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${k.note?'<br>'+esc(k.note):''}`).addTo(killLayer));listKills()}
-let delArm=null;
+$('#kArt').onchange=artChanged;
+$('#kOk').onclick=()=>{
+  let art=$('#kArt').value;if(art==='__andet')art=$('#kOther').value.trim();
+  if(!art){$('#kErr').textContent='Vælg hvilket dyr der er skudt.';return}
+  const tv=$('#kTime').value,t=tv?new Date(tv).getTime():Date.now(),note=$('#kNote').value.trim();
+  if(editKill){Object.assign(editKill,{art,t,note})}
+  else if(pendingKill){kills.unshift({id:Date.now(),lat:pendingKill.lat,lon:pendingKill.lng,art,note,t})}
+  kills.sort((a,b)=>b.t-a.t);store.set('kills',kills);navigator.storage?.persist?.();
+  const wasNew=!editKill;pendingKill=null;editKill=null;$('#killDlg').close();if(wasNew&&mode==='kill')setMode('kill');drawKills()};
+$('#kDel').onclick=()=>{if(!editKill)return;if(!kDelArm){kDelArm=true;$('#kDel').textContent='Tryk igen for at slette';return}
+  kills=kills.filter(x=>x!==editKill);store.set('kills',kills);editKill=null;$('#killDlg').close();drawKills()};
+$('#kX').onclick=()=>{pendingKill=null;editKill=null;$('#killDlg').close()};
+function drawKills(){if(!killLayer)return;killLayer.clearLayers();kills.forEach(k=>L.marker([k.lat,k.lon],{icon:vIcon(k),zIndexOffset:500}).bindPopup(`<b>${vildtSym(k.art)} ${esc(k.art)}</b><br>${fmtT(k.t)}${k.note?'<br>'+esc(k.note):''}<br><button class="btn" style="margin-top:6px;min-height:36px" data-edit="${k.id}">Ret / slet</button>`).addTo(killLayer));listKills()}
+document.addEventListener('click',e=>{const b=e.target.closest('.leaflet-popup [data-edit]');if(!b)return;const k=kills.find(x=>x.id==b.dataset.edit);if(k){map.closePopup();openKill(null,k)}});
 function listKills(){
   const el=$('#kills');if(!el)return;
-  el.innerHTML=kills.length?kills.map(k=>{const d=pos?dist(pos.lat,pos.lon,k.lat,k.lon):null;return`<div class="mk"><div class="nm"><b>${esc(k.art)}</b><small>${new Date(k.t).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${d!=null?' · '+fmtD(d)+' mod '+compass(bearing(pos.lat,pos.lon,k.lat,k.lon)):''}${k.note?' · '+esc(k.note):''}</small></div><button class="btn" data-go="${k.id}">Vis</button><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="https://www.google.com/maps/dir/?api=1&destination=${k.lat},${k.lon}&travelmode=walking" target="_blank" rel="noopener">Rute</a><button class="btn" data-del="${k.id}">${delArm===k.id?'Bekræft':'Slet'}</button></div>`}).join(''):'';
+  el.innerHTML=kills.length?kills.map(k=>{const d=pos?dist(pos.lat,pos.lon,k.lat,k.lon):null;return`<div class="mk"><span class="v-l">${vildtSym(k.art)||'✕'}</span><div class="nm"><b>${esc(k.art)}</b><small>${fmtT(k.t)}${d!=null?' · '+fmtD(d)+' mod '+compass(bearing(pos.lat,pos.lon,k.lat,k.lon)):''}${k.note?' · '+esc(k.note):''}</small></div><button class="btn" data-go="${k.id}">Vis</button><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="https://www.google.com/maps/dir/?api=1&destination=${k.lat},${k.lon}&travelmode=walking" target="_blank" rel="noopener">Rute</a><button class="btn" data-ed="${k.id}">Ret</button></div>`}).join(''):'';
 }
 $('#kills').addEventListener('click',e=>{
-  const g=e.target.closest('[data-go]'),d=e.target.closest('[data-del]');
+  const g=e.target.closest('[data-go]'),d=e.target.closest('[data-ed]');
   if(g){const k=kills.find(x=>x.id==g.dataset.go);if(k&&map){map.setView([k.lat,k.lon],17);$('#map').scrollIntoView({behavior:'smooth'})}}
-  if(d){const id=+d.dataset.del;if(delArm===id){kills=kills.filter(x=>x.id!==id);store.set('kills',kills);delArm=null;drawKills()}else{delArm=id;listKills();setTimeout(()=>{if(delArm===id){delArm=null;listKills()}},4000)}}
+  if(d){const k=kills.find(x=>x.id==d.dataset.ed);if(k)openKill(null,k)}
 });
 $('#mMe').onclick=()=>{if(pos&&map)map.setView([pos.lat,pos.lon],16);else locate()};
 $('#mMeasure').onclick=()=>setMode('measure');
