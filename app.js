@@ -369,5 +369,12 @@ render();locate();
 const h0=location.hash.slice(1);if(['idag','kort','schweiss','hoejde','skud','fugle'].includes(h0))show(h0);
 setInterval(render,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();if(!pos||Date.now()-pos.t>10*6e4)locate()}});
-if('serviceWorker' in navigator&&!window.Capacitor?.isNativePlatform?.())navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&!window.Capacitor?.isNativePlatform?.()){
+  // Ny version: genindlæs én gang, så man aldrig sidder med en gammel udgave
+  const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl&&!reloaded){reloaded=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update()});
+  }).catch(()=>{});
+}
 }
