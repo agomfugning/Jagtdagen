@@ -113,7 +113,8 @@ async function reverse(lat,lon){
 async function locate(){
   setWhere('Finder din position …');
   if(!navigator.geolocation){setWhere('Telefonen giver ikke adgang til GPS. Vælg område.');return}
-  navigator.geolocation.getCurrentPosition(async p=>{
+  const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const ok=async p=>{
     pos={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};store.set('pos',pos);
     if(manual()){render();updMe();return}
     // vis straks et skøn ud fra nærmeste kommunecentrum, og forfin derefter med adresseopslag
@@ -124,10 +125,21 @@ async function locate(){
     if(same)return;
     const rv=await reverse(pos.lat,pos.lon);
     if(rv&&rv.k){ctx={kommune:rv.k,region:regionOf(rv.k),oe:oeFor(pos.lat,pos.lon,rv.k,rv.addr),sted:rv.sted,sure:true,lat:pos.lat,lon:pos.lon};store.set('ctx',ctx);render()}
-  },err=>{
-    setWhere(err.code===1?'Du har ikke givet adgang til din position. Vælg område, eller tillad placering i telefonens indstillinger.':'Kunne ikke finde din position. Vælg område.');
-    if(ctx)render();
-  },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+  };
+  const fail=err=>{
+    let t;
+    if(err.code===1)t=isIOS?'Appen har ikke adgang til din position. På iPhone: Indstillinger → Anonymitet og sikkerhed → Lokalitetstjenester. Slå Lokalitetstjenester til, og sæt "Safari-websteder" til "Når appen bruges". Luk derefter appen helt og åbn den igen.':'Appen har ikke adgang til din position. Tillad placering for denne side i browserens eller telefonens indstillinger.';
+    else if(err.code===3)t='Telefonen kunne ikke finde din position i tide. Gå evt. udenfor og tryk på sigtekornet øverst for at prøve igen.';
+    else t='Telefonen kunne ikke finde din position lige nu. Tryk på sigtekornet øverst for at prøve igen, eller vælg område.';
+    const old=store.get('pos',null);
+    if(old&&!pos){pos=old;if(!ctx){const k0=nearestKommune(old.lat,old.lon);ctx={kommune:k0,region:regionOf(k0),oe:oeFor(old.lat,old.lon,k0,null),sted:'',sure:false,lat:old.lat,lon:old.lon}}}
+    if(ctx)render();setWhere(t+(old?' Viser sidst kendte position.':''));
+  };
+  // Først præcis GPS. Går det galt (ikke adgang undtaget), prøv igen med grov position, som iPhone ofte giver hurtigere.
+  navigator.geolocation.getCurrentPosition(ok,err=>{
+    if(err.code===1)return fail(err);
+    navigator.geolocation.getCurrentPosition(ok,fail,{enableHighAccuracy:false,timeout:20000,maximumAge:10*60000});
+  },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
 }
 function cur(){const m=manual();if(m){const c=ALLE_K.includes(m.kommune)?m:null;if(c)return Object.assign({region:regionOf(m.kommune),sure:true,manual:true},m,pos?{lat:pos.lat,lon:pos.lon}:{lat:window.KOMCENT[m.kommune]?.[0],lon:window.KOMCENT[m.kommune]?.[1]})}return ctx}
 function setWhere(t){$('#where').innerHTML='<span>'+esc(t)+'</span>'}
