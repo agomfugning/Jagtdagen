@@ -298,7 +298,7 @@ function onMapClick(ev){
 // Vildtarter til krydser på kortet: [gruppe, navn, symbol]
 const VILDT=[
  ['Hjortevildt','Kronhjort','🦌'],['Hjortevildt','Kronspidshjort','🦌'],['Hjortevildt','Kronhind','🦌'],['Hjortevildt','Kronkalv','🦌'],
- ['Hjortevildt','Dåhjort','🦌'],['Hjortevildt','Då','🦌'],['Hjortevildt','Dåkalv','🦌'],
+ ['Hjortevildt','Dåhjort','🦌'],['Hjortevildt','Dåspidshjort','🦌'],['Hjortevildt','Då','🦌'],['Hjortevildt','Dåkalv','🦌'],
  ['Hjortevildt','Sikahjort','🦌'],['Hjortevildt','Sikahind','🦌'],['Hjortevildt','Sikakalv','🦌'],
  ['Hjortevildt','Råbuk','🦌'],['Hjortevildt','Rå','🦌'],['Hjortevildt','Rålam','🦌'],
  ['Andet klovvildt','Vildsvin, orne','🐗'],['Andet klovvildt','Vildsvin, so','🐗'],['Andet klovvildt','Vildsvin, frisling','🐗'],

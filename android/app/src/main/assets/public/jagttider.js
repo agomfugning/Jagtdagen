@@ -18,7 +18,8 @@ const ARTER=[
  {id:'kronspids',n:'Kronspidshjort',g:'Hovdyr',p:[['01.09','31.01']],hjort:'kron'},
  {id:'kronhind',n:'Kronhind',g:'Hovdyr',p:[['01.10','31.01']],hjort:'kron'},
  {id:'kronkalv',n:'Kronkalv',g:'Hovdyr',p:[['01.09','29.02']],hjort:'kron'},
- {id:'daahjort',n:'Dåhjort',g:'Hovdyr',p:[['01.09','31.01']],hjort:'daa'},
+ {id:'daahjort',n:'Dåhjort større end spidshjort',g:'Hovdyr',p:[['01.09','31.01']],hjort:'daa'},
+ {id:'daaspids',n:'Dåspidshjort',g:'Hovdyr',p:[['01.09','31.01']],hjort:'daa'},
  {id:'daa',n:'Då og dåkalv',g:'Hovdyr',p:[['01.10','31.01']],hjort:'daa'},
  {id:'sikahjort',n:'Sikahjort',g:'Hovdyr',p:[['01.09','31.01']]},
  {id:'sikahind',n:'Sikahind og -kalv',g:'Hovdyr',p:[['01.10','31.01']]},
@@ -107,26 +108,27 @@ const KRONZ=[
  z('Dele af Aalborg, Rebild og Vesthimmerland syd for Limfjorden (bilag 14)',[],['Aalborg','Rebild','Vesthimmerland'],{kronhjort:[['01.12','15.12']],kronspids:[['01.11','15.12']],kronhind:[['01.11','31.12']],kronkalv:[['01.11','31.12']]}),
  z('Vest for Randers Fjord, nord for Gudenåen, syd og øst for Limfjorden (bilag 15)',['Mariagerfjord'],['Randers','Viborg','Rebild','Vesthimmerland','Aalborg','Favrskov'],{kronhjort:[['16.09','30.09'],['16.10','31.12']]})
 ];
+// Hvor bekendtgørelsen kun skriver "dåhjort", gælder perioden både spidshjort og større hjorte.
 const DAAZ=[
- z('Bornholms Kommune',['Bornholm'],[],{daahjort:null,daa:{p:[['01.01','31.01']],t:'Kun dåkalv 01.01–31.01. Då og dåhjort: ingen jagttid.'}}),
- z('Fredericia, Varde, Billund og dele af Esbjerg, Vejen, Kolding og Vejle nord for E20 (bilag 16)',['Fredericia','Varde','Billund'],['Esbjerg','Vejen','Kolding','Vejle'],{daahjort:{p:[['01.12','31.01']],t:'Dåspidshjort 01.12–31.01. Dåhjort større end spidshjort 01.12–15.12.'}},{skip:c=>c.kommune==='Fanø'}),
- z('Tønder og Esbjerg syd for E20 (bilag 17)',['Tønder'],['Esbjerg'],{daahjort:null,daa:{p:null,t:'Då og dåhjort: ingen jagttid.'}}),
- z('Aabenraa, Sønderborg, Haderslev og dele af Kolding, Vejen, Fredericia syd for E20 (bilag 18)',['Aabenraa','Sønderborg','Haderslev'],['Kolding','Vejen','Fredericia'],{daahjort:{p:[['01.11','31.01']],t:'Dåspidshjort 01.11–31.01. Dåhjort større end spidshjort 01.12–31.12.'}}),
- z('Fyn undtagen Langeland, Tåsinge og Ærø',['Odense','Assens','Faaborg-Midtfyn','Nyborg','Kerteminde','Nordfyns','Middelfart'],['Svendborg'],{daahjort:{p:[['01.10','31.01']],t:'Dåspidshjort 01.10–31.01. Dåhjort større end spidshjort 01.10–31.10 og 16.12–31.12.'}},{skip:c=>c.oe==='Tåsinge'}),
- z('Øen Langeland',['Langeland'],[],{daahjort:[['01.12','31.12']]}),
- z('Øen Tåsinge',[],[],{daahjort:[['01.01','31.01']]},{force:c=>c.oe==='Tåsinge'}),
- z('Øen Ærø',['Ærø'],[],{daahjort:{p:[['01.01','31.01']],t:'Kun dåspidshjort 01.01–31.01. Dåhjort større end spidshjort: ingen jagttid.'},daa:{p:[['01.12','31.01']],t:'Dåkalv 01.12–31.01. Då 01.01–31.01.'}}),
- z('Ikast-Brande, Herning, Holstebro, Struer og Lemvig (bilag 19)',['Ikast-Brande','Herning','Holstebro','Struer','Lemvig'],[],{daahjort:{p:[['01.12','31.12'],['01.01','15.01']],t:'Dåspidshjort 01.12–31.12. Dåhjort større end spidshjort 01.01–15.01.'}}),
- z('Ringkøbing-Skjern Kommune (bilag 20)',['Ringkøbing-Skjern'],[],{daahjort:[['01.12','31.12']]}),
- z('Øst for E39 mellem Hirtshals og rute 585, nord for rute 585 (bilag 21)',[],['Hjørring','Frederikshavn'],{daa:[['16.10','31.01']],daahjort:{p:[['16.11','31.01']],t:'Dåspidshjort 16.11–31.01. Dåhjort større end spidshjort 01.12–15.01.'}}),
- z('Nord for Limfjorden, øst for E45 Aalborg–Frederikshavn (bilag 22)',[],['Aalborg','Brønderslev','Frederikshavn'],{daahjort:{p:[['01.12','31.12']],t:'Kun dåspidshjort 01.12–31.12. Dåhjort større end spidshjort: ingen jagttid.'},daa:[['01.12','31.01']]}),
- z('Nord for Limfjorden og vest for E39 inkl. Mors (bilag 23)',['Thisted','Morsø','Jammerbugt'],['Hjørring','Brønderslev','Aalborg'],{daa:[['16.10','31.01']],daahjort:{p:[['16.11','31.01']],t:'Dåspidshjort 16.11–31.01. Dåhjort større end spidshjort 16.12–31.12.'}}),
- z('Dele af Aalborg, Rebild og Vesthimmerland syd for Limfjorden (bilag 24)',[],['Aalborg','Rebild','Vesthimmerland'],{daa:[['01.11','31.12']],daahjort:{p:[['01.12','22.12']],t:'Dåspidshjort 01.12–15.12. Dåhjort større end spidshjort 16.12–22.12.'}}),
- z('Vest for Randers Fjord, nord for Gudenåen, syd og øst for Limfjorden (bilag 25)',['Mariagerfjord'],['Randers','Viborg','Rebild','Vesthimmerland','Aalborg','Favrskov'],{daahjort:{p:[['16.09','31.01']],t:'Dåspidshjort 01.10–31.01. Dåhjort større end spidshjort 16.09–15.10 og 01.12–31.12.'}}),
- z('Mellem E45 og E39 syd for rute 585 (bilag 26)',[],['Hjørring','Brønderslev','Frederikshavn'],{daa:[['16.10','31.01']],daahjort:{p:[['01.12','15.01']],t:'Dåspidshjort 01.12–15.01. Dåhjort større end spidshjort 16.12–31.12.'}}),
- z('Midt- og Østjylland syd for rute 26 / nord for Vejle Å (bilag 27)',['Skanderborg','Odder','Horsens','Hedensted','Silkeborg'],['Aarhus','Vejle','Viborg','Favrskov','Randers'],{daahjort:{p:[['16.10','31.01']],t:'Dåspidshjort 16.10–31.01. Dåhjort større end spidshjort 16.10–31.10 og 01.12–15.01.'}}),
- z('Lolland, Guldborgsund samt Farø, Bogø, Møn og Nyord (bilag 28)',['Lolland','Guldborgsund'],[],{daahjort:{p:[['01.10','31.01']],t:'Dåspidshjort 01.10–31.01. Dåhjort større end spidshjort 01.12–31.12.'}},{force:c=>c.oe==='Møn'}),
- z('Øen Læsø',['Læsø'],[],{daa:[['01.12','31.01']],daahjort:{p:[['01.12','31.12']],t:'Kun dåspidshjort 01.12–31.12. Dåhjort større end spidshjort: ingen jagttid.'}})
+ z('Bornholms Kommune',['Bornholm'],[],{daaspids:null,daahjort:null,daa:{p:[['01.01','31.01']],t:'Kun dåkalv 01.01–31.01. Då og dåhjort: ingen jagttid.'}}),
+ z('Fredericia, Varde, Billund og dele af Esbjerg, Vejen, Kolding og Vejle nord for E20 (bilag 16)',['Fredericia','Varde','Billund'],['Esbjerg','Vejen','Kolding','Vejle'],{daaspids:[['01.12','31.01']],daahjort:[['01.12','15.12']]},{skip:c=>c.kommune==='Fanø'}),
+ z('Tønder og Esbjerg syd for E20 (bilag 17)',['Tønder'],['Esbjerg'],{daaspids:null,daahjort:null,daa:{p:null,t:'Då og dåhjort: ingen jagttid.'}}),
+ z('Aabenraa, Sønderborg, Haderslev og dele af Kolding, Vejen, Fredericia syd for E20 (bilag 18)',['Aabenraa','Sønderborg','Haderslev'],['Kolding','Vejen','Fredericia'],{daaspids:[['01.11','31.01']],daahjort:[['01.12','31.12']]}),
+ z('Fyn undtagen Langeland, Tåsinge og Ærø',['Odense','Assens','Faaborg-Midtfyn','Nyborg','Kerteminde','Nordfyns','Middelfart'],['Svendborg'],{daaspids:[['01.10','31.01']],daahjort:[['01.10','31.10'],['16.12','31.12']]},{skip:c=>c.oe==='Tåsinge'}),
+ z('Øen Langeland',['Langeland'],[],{daaspids:[['01.12','31.12']],daahjort:[['01.12','31.12']]}),
+ z('Øen Tåsinge',[],[],{daaspids:[['01.01','31.01']],daahjort:[['01.01','31.01']]},{force:c=>c.oe==='Tåsinge'}),
+ z('Øen Ærø',['Ærø'],[],{daaspids:[['01.01','31.01']],daahjort:null,daa:{p:[['01.12','31.01']],t:'Dåkalv 01.12–31.01. Då 01.01–31.01.'}}),
+ z('Ikast-Brande, Herning, Holstebro, Struer og Lemvig (bilag 19)',['Ikast-Brande','Herning','Holstebro','Struer','Lemvig'],[],{daaspids:[['01.12','31.12']],daahjort:[['01.01','15.01']]}),
+ z('Ringkøbing-Skjern Kommune (bilag 20)',['Ringkøbing-Skjern'],[],{daaspids:[['01.12','31.12']],daahjort:[['01.12','31.12']]}),
+ z('Øst for E39 mellem Hirtshals og rute 585, nord for rute 585 (bilag 21)',[],['Hjørring','Frederikshavn'],{daa:[['16.10','31.01']],daaspids:[['16.11','31.01']],daahjort:[['01.12','15.01']]}),
+ z('Nord for Limfjorden, øst for E45 Aalborg–Frederikshavn (bilag 22)',[],['Aalborg','Brønderslev','Frederikshavn'],{daaspids:[['01.12','31.12']],daahjort:null,daa:[['01.12','31.01']]}),
+ z('Nord for Limfjorden og vest for E39 inkl. Mors (bilag 23)',['Thisted','Morsø','Jammerbugt'],['Hjørring','Brønderslev','Aalborg'],{daa:[['16.10','31.01']],daaspids:[['16.11','31.01']],daahjort:[['16.12','31.12']]}),
+ z('Dele af Aalborg, Rebild og Vesthimmerland syd for Limfjorden (bilag 24)',[],['Aalborg','Rebild','Vesthimmerland'],{daa:[['01.11','31.12']],daaspids:[['01.12','15.12']],daahjort:[['16.12','22.12']]}),
+ z('Vest for Randers Fjord, nord for Gudenåen, syd og øst for Limfjorden (bilag 25)',['Mariagerfjord'],['Randers','Viborg','Rebild','Vesthimmerland','Aalborg','Favrskov'],{daaspids:[['01.10','31.01']],daahjort:[['16.09','15.10'],['01.12','31.12']]}),
+ z('Mellem E45 og E39 syd for rute 585 (bilag 26)',[],['Hjørring','Brønderslev','Frederikshavn'],{daa:[['16.10','31.01']],daaspids:[['01.12','15.01']],daahjort:[['16.12','31.12']]}),
+ z('Midt- og Østjylland syd for rute 26 / nord for Vejle Å (bilag 27)',['Skanderborg','Odder','Horsens','Hedensted','Silkeborg'],['Aarhus','Vejle','Viborg','Favrskov','Randers'],{daaspids:[['16.10','31.01']],daahjort:[['16.10','31.10'],['01.12','15.01']]}),
+ z('Lolland, Guldborgsund samt Farø, Bogø, Møn og Nyord (bilag 28)',['Lolland','Guldborgsund'],[],{daaspids:[['01.10','31.01']],daahjort:[['01.12','31.12']]},{force:c=>c.oe==='Møn'}),
+ z('Øen Læsø',['Læsø'],[],{daa:[['01.12','31.01']],daaspids:[['01.12','31.12']],daahjort:null})
 ];
 
 function fanoe(d){ // 2. hele weekend (lør+søn) i december og januar
